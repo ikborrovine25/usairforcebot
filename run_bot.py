@@ -19,7 +19,7 @@ TOPICS = [
 API_KEY = os.environ["GEMINI_API_KEY"]
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.0-flash:generateContent?key=" + API_KEY
+    "gemini-3.8-flash:generateContent?key=" + API_KEY
 )
 VOICE = "en-US-GuyNeural"
 HEADERS = {"User-Agent": "MilitaryTikTokBot/1.0 (personal project)"}
