@@ -15,6 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Show files
+        run: ls -la
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -25,16 +28,10 @@ jobs:
           sudo apt-get install -y ffmpeg
           pip install requests edge-tts moviepy==1.0.3
 
-      - name: Write the story
+      - name: Run the bot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python story_writer.py
-
-      - name: Make voices and photos
-        run: python media_maker.py
-
-      - name: Make the video
-        run: python video_maker.py
+        run: python run_bot.py
 
       - name: Save the video
         uses: actions/upload-artifact@v4
