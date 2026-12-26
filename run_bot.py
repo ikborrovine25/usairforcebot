@@ -1,5 +1,6 @@
 import os
 import json
+import time
 import random
 import asyncio
 import requests
@@ -17,14 +18,45 @@ TOPICS = [
 ]
 
 API_KEY = os.environ["GEMINI_API_KEY"]
-GEMINI_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-3.8-flash:generateContent?key=" + API_KEY
-)
+
+# The bot tries these models in order if one is busy or unavailable.
+MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+
 VOICE = "en-US-GuyNeural"
 HEADERS = {"User-Agent": "MilitaryTikTokBot/1.0 (personal project)"}
 WIDTH = 1080
 HEIGHT = 1920
+
+
+def ask_gemini(prompt):
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+
+    for attempt in range(5):
+        for model in MODELS:
+            url = (
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                + model + ":generateContent?key=" + API_KEY
+            )
+            try:
+                response = requests.post(url, json=body, timeout=120)
+            except requests.exceptions.RequestException as error:
+                print("Problem with", model, ":", type(error).__name__)
+                continue
+
+            if response.status_code == 200:
+                print("Story written by", model)
+                return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+            print(model, "answered", response.status_code)
+
+        wait = 15 * (attempt + 1)
+        print("All models busy. Waiting", wait, "seconds, then trying again.")
+        time.sleep(wait)
+
+    raise SystemExit("Gemini did not answer after several tries.")
 
 
 def make_story():
@@ -40,15 +72,7 @@ def make_story():
         "Use 5 or 6 scenes. Each narration is one or two short sentences. "
         "Each image_search is a few words to find a matching public domain photo."
     )
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"},
-    }
-    response = requests.post(GEMINI_URL, json=body, timeout=60)
-    if response.status_code != 200:
-        print("Gemini error:", response.status_code, response.text)
-        response.raise_for_status()
-    text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+    text = ask_gemini(prompt)
     return json.loads(text)
 
 
