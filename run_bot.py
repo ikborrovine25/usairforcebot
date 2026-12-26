@@ -20,7 +20,7 @@ TOPICS = [
 API_KEY = os.environ["GEMINI_API_KEY"]
 
 # The bot tries these models in order if one is busy or unavailable.
-MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
 VOICE = "en-US-GuyNeural"
 HEADERS = {"User-Agent": "MilitaryTikTokBot/1.0 (personal project)"}
@@ -65,12 +65,18 @@ def make_story():
         "You write scripts for short TikTok videos for a page called "
         "US Air Force 21st Century. The page covers the Air Force, Navy, "
         "ground forces, and new military innovations worldwide. "
-        "Pick one specific, interesting story about this topic: " + topic + ". "
-        "Keep it factual and exciting. The whole video is about 40 seconds. "
+        "Pick one specific story about this topic: " + topic + ". "
+        "Avoid the most obvious choice. "
+        "Use only well established facts. Never invent numbers, dates or quotes, "
+        "and do not present anything as breaking news. "
+        "The whole video is about 40 seconds, so write 90 to 110 words of narration in total. "
+        "The first sentence must be a hook that makes people keep watching. "
+        "End with a short question that invites comments. "
         "Reply ONLY with JSON in this shape: "
         '{"title": "...", "scenes": [{"narration": "...", "image_search": "..."}]} '
         "Use 5 or 6 scenes. Each narration is one or two short sentences. "
-        "Each image_search is a few words to find a matching public domain photo."
+        "Each image_search is 2 to 4 words naming a real aircraft, ship or vehicle, "
+        "for example 'F-22 Raptor' or 'USS Gerald R. Ford'."
     )
     text = ask_gemini(prompt)
     return json.loads(text)
